@@ -105,3 +105,22 @@ but the matching feature will show an error when used until its SQL is run.
 6. `supabase/goals.sql`: creates the savings goals table (private to each person, deleted with the account).
    Until it runs, the Goals card on the Budgets screen says goals could not be loaded.
    Optional: `supabase/tests/database/goals.test.sql` checks it with `scripts/db/test.sh` (not yet run).
+
+## Automatic deploys (GitHub Actions)
+
+Every push to `main` on GitHub builds the app and deploys it to the Cloudflare Pages project `kept`
+(the workflow is `.github/workflows/deploy.yml`). It runs the type check and tests first, refuses to deploy if
+a secret-looking value is in the build, and refuses to build if the settings below are missing. You can also run
+it by hand from the repository's Actions tab.
+
+Add four repository secrets in GitHub: Settings, Secrets and variables, Actions, New repository secret.
+
+| Secret                   | Value                                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`      | The Supabase project URL, same as in `.env`                                                                    |
+| `VITE_SUPABASE_ANON_KEY` | The Supabase anon (publishable) key, same as in `.env`. Public by design.                                      |
+| `CLOUDFLARE_ACCOUNT_ID`  | Cloudflare dashboard, Workers & Pages, the Account ID on the right                                             |
+| `CLOUDFLARE_API_TOKEN`   | A token limited to Account, Cloudflare Pages, Edit (My Profile, API Tokens, Create Token, Create Custom Token) |
+
+Never use the Supabase `service_role` key or the Google client secret here. If the token is ever exposed, delete it
+in Cloudflare and make a new one.
