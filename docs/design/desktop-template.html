@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kept, interface sketch</title>
+<script>if (location.hash === '#dark') document.documentElement.dataset.theme = 'dark';</script>
+<style>
+  :root {
+    --board: #e8e9eb;
+    --plane: #f9f9f9;
+    --surface: #ffffff;
+    --ink: #191919;
+    --ink-2: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --ring: rgba(11,11,11,0.10);
+    --track: #eeeeee;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17;
+    --good: #0aac23; --warn: #fbb315; --good-text: #006c10;
+    --r-card: 14px; --r-ctl: 10px;
+    --hover: #f1f1f1; --ctl-border: #bdbdbd; --btn-bg: #191919; --btn-fg: #ffffff;
+    --warn-icon: #c98a00; --pace: #9a9a9a; --bezel: #191919; --seg-on: #ffffff;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --board: #141414; --plane: #0b0b0b; --surface: #191919;
+    --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --ring: rgba(255,255,255,0.10); --track: #2a2a2a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23;
+    --good-text: #53c556;
+    --hover: #262626; --ctl-border: #4a4a4a; --btn-bg: #efefef; --btn-fg: #0b0b0b;
+    --warn-icon: #fbb315; --pace: #7d7d7d; --bezel: #2c2c2c; --seg-on: #2c2c2c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--board);
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  .board { width: 1784px; padding: 40px; display: grid; grid-template-columns: 1080px 288px 288px; grid-template-rows: auto 1fr; column-gap: 20px; align-items: start; }
+  .deskwrap { grid-row: 1 / span 2; }
+  .cap { font-size: 12px; color: var(--ink-2); margin-bottom: 10px; height: 16px; }
+  svg.i { display: inline-block; vertical-align: middle; flex: none; }
+
+  /* ---------- desktop frame ---------- */
+  .desk { background: var(--plane); border: 1px solid var(--ring); border-radius: 18px; overflow: hidden; display: grid; grid-template-columns: 208px 1fr; }
+  .side { border-right: 1px solid var(--ring); padding: 22px 14px; display: flex; flex-direction: column; background: var(--surface); }
+  .logo { font-family: "Inter Display", "Inter", sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; padding: 0 10px 22px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--r-ctl); color: var(--ink-2); font-weight: 500; font-size: 13.5px; margin-bottom: 2px; }
+  .nav a.on { background: var(--hover); color: var(--ink); }
+  .side .spacer { flex: 1; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ring); border-radius: var(--r-ctl); padding: 3px; margin: 0 4px 14px; background: var(--plane); font-size: 12px; text-align: center; }
+  .seg span { padding: 5px 0; border-radius: 7px; color: var(--ink-2); font-weight: 500; }
+  .seg span.on { background: var(--seg-on); color: var(--ink); box-shadow: 0 0 0 1px var(--ring); }
+  .own { border-top: 1px solid var(--grid); padding: 14px 10px 0; font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+  .own b { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
+
+  .main { padding: 18px 24px 24px; min-width: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; height: 44px; margin-bottom: 16px; }
+  .month { display: flex; align-items: center; gap: 8px; font-family: "Inter Display", "Inter", sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .month .c { width: 28px; height: 28px; border-radius: var(--r-ctl); display: grid; place-items: center; color: var(--ink-2); border: 1px solid var(--ring); background: var(--surface); }
+  .quick { display: flex; align-items: center; gap: 10px; }
+  .qin { width: 320px; height: 40px; border-radius: var(--r-ctl); background: var(--surface); border: 1px solid var(--ctl-border); display: flex; align-items: center; padding: 0 12px; gap: 8px; font-size: 13.5px; }
+  .qin .caret { width: 1.5px; height: 17px; background: var(--ink); margin-left: -6px; }
+  .qin kbd { margin-left: auto; font-family: inherit; font-size: 11px; color: var(--ink-2); border: 1px solid var(--ring); border-radius: 6px; padding: 1px 6px; background: var(--plane); }
+  .btn { height: 40px; padding: 0 16px; border-radius: var(--r-ctl); background: var(--btn-bg); color: var(--btn-fg); font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--ctl-border); font-weight: 500; }
+
+  .card { background: var(--surface); border: 1px solid var(--ring); border-radius: var(--r-card); padding: 20px; }
+  .row { display: grid; gap: 16px; margin-bottom: 16px; }
+  .r1 { grid-template-columns: 2fr 1fr; }
+  .r2 { grid-template-columns: 1.55fr 1fr; }
+  .r3 { grid-template-columns: 1.55fr 1fr; margin-bottom: 0; }
+  .lab { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+  .h { font-size: 14px; font-weight: 600; letter-spacing: -0.005em; }
+
+  .hero { display: grid; grid-template-columns: 1fr 270px; column-gap: 28px; }
+  .big { font-family: "Inter Display", "Inter", sans-serif; font-weight: 600; font-size: 72px; letter-spacing: -0.04em; line-height: 1; margin: 12px 0 18px; }
+  .big small { display: block; font-family: "Inter", sans-serif; font-size: 15px; letter-spacing: 0; color: var(--ink-2); font-weight: 500; margin-top: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 8px; border-radius: 999px; border: 1px solid var(--ring); background: var(--plane); font-size: 12.5px; font-weight: 500; }
+  .chip svg { color: var(--warn-icon); }
+  .hero p { color: var(--ink-2); margin-top: 12px; max-width: 360px; font-size: 13px; }
+  .eq { align-self: end; font-size: 13px; }
+  .eq div { display: flex; justify-content: space-between; padding: 7px 0; font-variant-numeric: tabular-nums; }
+  .eq div span:first-child { color: var(--ink-2); }
+  .eq .sum { border-top: 1px solid var(--axis); margin-top: 4px; padding-top: 10px; font-weight: 600; }
+  .eq .sum span:first-child { color: var(--ink); }
+
+  .cush .num { font-family: "Inter Display", "Inter", sans-serif; font-size: 36px; font-weight: 600; letter-spacing: -0.03em; margin: 10px 0 4px; }
+  .cush .num small { font-size: 15px; color: var(--ink-2); font-weight: 500; letter-spacing: 0; }
+  .cush p { color: var(--ink-2); font-size: 12.5px; }
+  .meter { position: relative; height: 8px; background: var(--track); border-radius: 4px; margin: 22px 0 8px; }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 60%; background: var(--ink); border-radius: 4px; }
+  .meter u { position: absolute; left: 75%; top: -5px; bottom: -5px; width: 2px; background: var(--ink-2); }
+  .meter-l { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-2); position: relative; }
+  .meter-l span.t { position: absolute; left: 75%; transform: translateX(-50%); white-space: nowrap; }
+  .link { font-weight: 600; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--axis); }
+
+  .chh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend em { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--ink); }
+  .legend em.d { border-top: 2px dashed var(--ink); }
+  .legend em.g { border-top: 2px dashed var(--pace); }
+
+  .cat { margin-top: 6px; }
+  .cat .it { padding: 8px 0; }
+  .cat .t { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .cat .t span:last-child { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .cat .t span:last-child b { color: var(--ink); font-weight: 600; }
+  .bar { height: 8px; background: var(--track); border-radius: 4px; position: relative; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+
+  .review { display: flex; align-items: center; justify-content: space-between; background: var(--plane); border: 1px solid var(--ring); border-radius: var(--r-ctl); padding: 9px 12px; margin: 10px 0 4px; font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 10px 0; border-bottom: 1px solid var(--grid); }
+  tr:last-child td { border-bottom: 0; }
+  td.d { color: var(--ink-2); width: 84px; }
+  td.a { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+  td.a.in { color: var(--good-text); }
+  .sw { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; vertical-align: -0.5px; }
+  .ins p { margin-top: 10px; font-size: 13px; line-height: 1.5; }
+  .ins hr { border: 0; border-top: 1px solid var(--grid); margin: 14px 0 0; }
+
+  /* ---------- phones ---------- */
+  .phone { width: 288px; height: 720px; background: var(--bezel); box-shadow: 0 0 0 1px var(--ring); border-radius: 40px; padding: 8px; }
+  .scr { background: var(--plane); border-radius: 32px; height: 100%; padding: 14px 16px 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+  .sb { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; padding: 0 6px 10px; }
+  .ph-h { font-family: "Inter Display", "Inter", sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.025em; margin: 4px 0 10px; }
+  .amt { font-family: "Inter Display", "Inter", sans-serif; font-size: 58px; font-weight: 600; letter-spacing: -0.04em; display: flex; align-items: center; margin: 4px 0 2px; }
+  .amt .caret { width: 2px; height: 46px; background: var(--ink); margin-left: 3px; }
+  .read { font-size: 12px; color: var(--ink-2); margin-bottom: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pc { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--ctl-border); background: var(--surface); font-size: 12.5px; font-weight: 500; }
+  .pc.on { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+  .grp { font-size: 11.5px; color: var(--ink-2); margin: 2px 0 6px; font-weight: 500; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; }
+  .keys div { height: 46px; border-radius: var(--r-ctl); background: var(--surface); border: 1px solid var(--ring); display: grid; place-items: center; font-size: 19px; font-weight: 500; }
+  .save { margin: 10px 0 18px; height: 48px; border-radius: var(--r-ctl); background: var(--btn-bg); color: var(--btn-fg); font-weight: 600; display: grid; place-items: center; font-size: 15px; }
+
+  .pcard { background: var(--surface); border: 1px solid var(--ring); border-radius: var(--r-card); padding: 16px; }
+  .pcard p { color: var(--ink-2); font-size: 13px; margin: 6px 0 14px; }
+  .pbtn { height: 44px; border-radius: var(--r-ctl); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+  .pbtn.p { background: var(--btn-bg); color: var(--btn-fg); margin-bottom: 8px; }
+  .pbtn.s { background: var(--surface); border: 1px solid var(--ctl-border); font-weight: 500; }
+  .rv { padding: 12px 0; border-bottom: 1px solid var(--grid); }
+  .rv:last-of-type { border-bottom: 0; }
+  .rv .t { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .rv .t span:last-child { font-variant-numeric: tabular-nums; }
+  .rv .chips { margin-bottom: 0; }
+  .pc.sug { border-style: dashed; }
+  .tabs { margin: auto -16px 0; border-top: 1px solid var(--ring); background: var(--surface); display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 14px 20px; text-align: center; font-size: 10.5px; color: var(--ink-2); }
+  .tabs div { display: grid; justify-items: center; gap: 3px; }
+  .tabs .on { color: var(--ink); font-weight: 600; }
+
+  /* ---------- notes ---------- */
+  .notes { grid-column: 2 / 4; grid-row: 2; margin-top: 20px; background: var(--surface); border: 1px solid var(--ring); border-radius: var(--r-card); padding: 18px 20px; width: calc(288px * 2 + 20px); }
+  .notes .h { margin-bottom: 10px; }
+  .sws { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 14px; }
+  .sws span { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-2); }
+  .sws i { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--ring); }
+  .notes ul { list-style: none; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+  .notes li { padding: 3px 0; }
+  .notes b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- ===================== DESKTOP ===================== -->
+  <div class="deskwrap">
+    <div class="cap">Overview, desktop</div>
+    <div class="desk">
+      <aside class="side">
+        <div class="logo">Kept</div>
+        <nav class="nav">
+          <a class="on">{{icon:house-simple:18}} Overview</a>
+          <a>{{icon:receipt:18}} Transactions</a>
+          <a>{{icon:wallet:18}} Budgets</a>
+          <a>{{icon:target:18}} Goals</a>
+          <a>{{icon:upload-simple:18}} Import</a>
+          <a>{{icon:gear-six:18}} Settings</a>
+        </nav>
+        <div class="spacer"></div>
+        <div class="seg"><span data-t="light">Light</span><span data-t="dark">Dark</span><span data-t="auto">Auto</span></div>
+        <div class="own"><b>Your data stays yours</b>Export everything or delete your account any time, from Settings.</div>
+      </aside>
+
+      <section class="main">
+        <div class="top">
+          <div class="month"><span class="c">{{icon:caret-left:14}}</span>December 2026<span class="c">{{icon:caret-right:14}}</span></div>
+          <div class="quick">
+            <div class="qin">{{icon:plus:16}}<span>lunch 280 yesterday</span><span class="caret"></span><kbd>Enter</kbd></div>
+            <div class="btn">Add expense</div>
+          </div>
+        </div>
+
+        <div class="row r1">
+          <div class="card hero">
+            <div>
+              <div class="lab">Safe to spend today</div>
+              <div class="big">₹850<small>a day, for 16 days</small></div>
+              <span class="chip">{{icon:warning:16}} A little above pace</span>
+              <p>Internet (₹899) is due on the 20th. You have spent ₹22,400 of ₹33,000 planned.</p>
+            </div>
+            <div class="eq">
+              <div><span>Left this month</span><span>₹19,000</span></div>
+              <div><span>Bills still due</span><span>-₹3,400</span></div>
+              <div><span>Set aside for goals</span><span>-₹2,000</span></div>
+              <div class="sum"><span>Free to spend</span><span>₹13,600</span></div>
+            </div>
+          </div>
+
+          <div class="card cush">
+            <div class="lab">Cushion</div>
+            <div class="num">2.4 <small>months</small></div>
+            <p>₹86,000 saved covers 2.4 months at your usual spending.</p>
+            <div class="meter"><i></i><u></u></div>
+            <div class="meter-l"><span>0</span><span class="t">Your target, 3</span><span>4</span></div>
+            <div style="margin-top:18px"><span class="link">Update savings</span></div>
+          </div>
+        </div>
+
+        <div class="row r2">
+          <div class="card">
+            <div class="chh">
+              <div class="h">Spending pace</div>
+              <div class="legend"><span><em></em>Actual</span><span><em class="g"></em>Planned pace</span><span><em class="d"></em>Projected</span></div>
+            </div>
+            <svg id="pace" width="100%" viewBox="0 0 590 330" style="display:block"></svg>
+          </div>
+
+          <div class="card">
+            <div class="h">By category</div>
+            <div class="cat">
+              <div class="it"><div class="t"><span>Rent</span><span><b>₹12,000</b> of 12,000</span></div><div class="bar"><i style="width:100%;background:var(--s1)"></i></div></div>
+              <div class="it"><div class="t"><span>Food</span><span><b>₹4,700</b> of 8,000</span></div><div class="bar"><i style="width:59%;background:var(--s2)"></i></div></div>
+              <div class="it"><div class="t"><span>Bills</span><span><b>₹2,850</b> of 4,000</span></div><div class="bar"><i style="width:71%;background:var(--s4)"></i></div></div>
+              <div class="it"><div class="t"><span>Transport</span><span><b>₹1,300</b> of 3,000</span></div><div class="bar"><i style="width:43%;background:var(--s3)"></i></div></div>
+              <div class="it"><div class="t"><span>Fun</span><span><b>₹1,000</b> of 3,500</span></div><div class="bar"><i style="width:29%;background:var(--s5)"></i></div></div>
+              <div class="it"><div class="t"><span>Shopping</span><span><b>₹550</b> of 2,500</span></div><div class="bar"><i style="width:22%;background:var(--s6)"></i></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row r3">
+          <div class="card">
+            <div class="chh"><div class="h">Recent</div><span class="link">All transactions</span></div>
+            <div class="review"><span>3 transactions need a category</span><span class="link">Review</span></div>
+            <table>
+              <tr><td class="d">Today</td><td>Chai Point</td><td><span class="sw" style="background:var(--s2)"></span>Food</td><td class="a">-₹140</td></tr>
+              <tr><td class="d">Today</td><td>Uber</td><td><span class="sw" style="background:var(--s3)"></span>Transport</td><td class="a">-₹312</td></tr>
+              <tr><td class="d">Yesterday</td><td>Swiggy</td><td><span class="sw" style="background:var(--s2)"></span>Food</td><td class="a">-₹280</td></tr>
+              <tr><td class="d">Dec 12</td><td>Rao Studio, invoice 14</td><td>Income</td><td class="a in">+₹18,000</td></tr>
+            </table>
+          </div>
+
+          <div class="card ins">
+            <div class="h">This week</div>
+            <p>Dining out ran 35% above your usual. Food is at 59% of its budget with 16 days left.</p>
+            <hr>
+            <p>Four subscriptions cost ₹1,950 a month, ₹23,400 a year. <span class="link">Review them</span></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== PHONE: QUICK ADD ===================== -->
+  <div>
+    <div class="cap">Quick add, phone</div>
+    <div class="phone"><div class="scr">
+      <div class="sb"><span>12:40</span><span></span></div>
+      <div class="ph-h">Add expense</div>
+      <div class="amt">₹280<span class="caret"></span></div>
+      <div class="read">Read as: lunch, yesterday</div>
+      <div class="grp">Category</div>
+      <div class="chips"><span class="pc on">Food</span><span class="pc">Transport</span><span class="pc">Bills</span><span class="pc">Fun</span><span class="pc">Shopping</span></div>
+      <div class="grp">Date</div>
+      <div class="chips"><span class="pc">Today</span><span class="pc on">Yesterday</span><span class="pc">Pick a date</span></div>
+      <div class="keys">
+        <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>.</div><div>0</div><div>{{icon:backspace:22}}</div>
+      </div>
+      <div class="save">Save</div>
+    </div></div>
+  </div>
+
+  <!-- ===================== PHONE: CATCH UP ===================== -->
+  <div>
+    <div class="cap">Back after a gap, phone</div>
+    <div class="phone"><div class="scr">
+      <div class="sb"><span>12:40</span><span></span></div>
+      <div class="ph-h">Welcome back</div>
+      <div class="pcard">
+        <div class="h">It has been 10 days</div>
+        <p>Import a statement, or add just the big things and move on.</p>
+        <div class="pbtn p">Import a statement</div>
+        <div class="pbtn s">Add the big things</div>
+      </div>
+      <div class="chh" style="margin:18px 2px 0"><div class="h">Needs review</div><span class="lab">3</span></div>
+      <div>
+        <div class="rv"><div class="t"><span>AMZN MKTP</span><span>₹1,249</span></div><div class="chips"><span class="pc">Shopping</span><span class="pc">Bills</span><span class="pc">Other</span></div></div>
+        <div class="rv"><div class="t"><span>BHARAT PETROLEUM</span><span>₹1,800</span></div><div class="chips"><span class="pc sug">Transport</span><span class="pc">Other</span></div></div>
+        <div class="rv"><div class="t"><span>UPI RAHUL S</span><span>₹500</span></div><div class="chips"><span class="pc">Food</span><span class="pc">Fun</span><span class="pc">Other</span></div></div>
+      </div>
+      <div class="tabs">
+        <div class="on">{{icon:house-simple:20}}Overview</div>
+        <div>{{icon:plus:20}}Add</div>
+        <div>{{icon:wallet:20}}Budgets</div>
+        <div>{{icon:target:20}}Goals</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===================== NOTES ===================== -->
+  <div class="notes">
+    <div class="h">Visual rules</div>
+    <div class="sws">
+      <span><i style="background:var(--ink)"></i>Ink</span>
+      <span><i style="background:var(--plane)"></i>Page</span>
+      <span><i style="background:var(--s1)"></i>Rent</span>
+      <span><i style="background:var(--s2)"></i>Food</span>
+      <span><i style="background:var(--s3)"></i>Transport</span>
+      <span><i style="background:var(--s4)"></i>Bills</span>
+      <span><i style="background:var(--s5)"></i>Fun</span>
+      <span><i style="background:var(--s6)"></i>Shopping</span>
+    </div>
+    <ul>
+      <li><b>One accent:</b> ink buttons (light ink on dark). Colour is kept for categories and status.</li>
+      <li><b>Corners:</b> cards 14, controls 10, chips pill.</li>
+      <li><b>Tone:</b> a warning is a label with an icon, never a red alarm.</li>
+      <li id="themenote"></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  // Spending pace chart, drawn from sample daily data.
+  const cs = getComputedStyle(document.documentElement);
+  const C = n => cs.getPropertyValue(n).trim();
+  const INK = C('--ink'), INK2 = C('--ink-2'), GRID = C('--grid'), AXIS = C('--axis'), SURF = C('--surface'), PACE = C('--pace');
+  const theme = document.documentElement.dataset.theme || 'light';
+  document.querySelectorAll('.seg span').forEach(e => e.classList.toggle('on', e.dataset.t === theme));
+  document.getElementById('themenote').textContent = theme === 'dark'
+    ? 'Dark theme shown. Same layout; surfaces and ink swap, and chart colours are re-stepped for the dark surface. All figures are sample data.'
+    : 'Light theme shown. Dark swaps tokens, same layout. All figures are sample data.';
+  const daily = [180,420,0,640,310,1450,0,520,760,2200,0,640,980,1550,750];
+  const rent = 12000, budget = 33000, ymax = 40000;
+  const W = 590, H = 330, L = 40, R = 104, T = 14, B = 28;
+  const pw = W - L - R, ph = H - T - B;
+  const x = d => L + (d - 1) / 30 * pw;
+  const y = v => T + (1 - v / ymax) * ph;
+  let cum = rent, pts = [];
+  daily.forEach((v, i) => { cum += v; pts.push([i + 1, cum]); });
+  const today = pts[pts.length - 1];
+  const rate = daily.reduce((a, b) => a + b, 0) / daily.length;
+  const endProj = today[1] + rate * 16;
+  let s = '';
+  [0,10000,20000,30000,40000].forEach(v => {
+    s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?AXIS:GRID}" stroke-width="1"/>`;
+    s += `<text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${INK2}">${v===0?'0':(v/1000)+'k'}</text>`;
+  });
+  [[1,'Dec 1'],[8,'8'],[15,'15'],[22,'22'],[31,'31']].forEach(([d,t]) => {
+    s += `<text x="${x(d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${INK2}">${t}</text>`;
+  });
+  // today marker
+  s += `<line x1="${x(15)}" x2="${x(15)}" y1="${T}" y2="${y(0)}" stroke="${AXIS}" stroke-width="1" stroke-dasharray="2 3"/>`;
+  s += `<text x="${x(15)-6}" y="${T+10}" text-anchor="end" font-size="12" fill="${INK2}">Today</text>`;
+  // planned pace
+  s += `<line x1="${x(1)}" y1="${y(12000)}" x2="${x(31)}" y2="${y(budget)}" stroke="${PACE}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  // actual
+  const path = pts.map((p,i) => (i?'L':'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
+  s += `<path d="${path}" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // projection
+  s += `<line x1="${x(15)}" y1="${y(today[1])}" x2="${x(31)}" y2="${y(endProj)}" stroke="${INK}" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>`;
+  // today dot with surface ring
+  s += `<circle cx="${x(15)}" cy="${y(today[1])}" r="5.5" fill="${INK}" stroke="${SURF}" stroke-width="2"/>`;
+  // end labels
+  s += `<text x="${x(31)+8}" y="${y(endProj)-5}" font-size="12" font-weight="600" fill="${INK}">Projected</text>`;
+  s += `<text x="${x(31)+8}" y="${y(endProj)+8}" font-size="12" fill="${INK}">₹${(Math.round(endProj/100)*100).toLocaleString('en-IN')}</text>`;
+  s += `<text x="${x(31)+8}" y="${y(budget)+25}" font-size="12" fill="${INK2}">Budget ₹33,000</text>`;
+  document.getElementById('pace').innerHTML = s;
+</script>
+</body>
+</html>

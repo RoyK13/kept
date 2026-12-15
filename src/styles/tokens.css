@@ -1,0 +1,90 @@
+/* Design tokens, taken from docs/design. One accent: ink. Colour is reserved for categories and status. */
+:root {
+  color-scheme: light;
+  --plane: #f2f2f7;
+  --surface: #ffffff;
+  --ink: #000000;
+  --ink-2: #5a5a60;
+  --grid: #e5e5ea;
+  --axis: #c7c7cc;
+  --ring: rgb(60 60 67 / 0.12);
+  --track: #e9e9ee;
+  --hover: #ececf1;
+  --ctl-border: #c7c7cc;
+  --btn-bg: #005bb8;
+  --btn-fg: #ffffff;
+  --seg-on: #ffffff;
+  --warn-icon: #c98a00;
+  --good-text: #006c10;
+  --bad-text: #b42318;
+  --pace: #8e8e93;
+  --line-actual: #0071e3;
+  --line-proj: #b7791f;
+
+  /* categorical slots, fixed order */
+  --s1: #9a6b4a;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+  --s6: #008a17;
+  --s7: #6a4ce2;
+  --s8: #ec4647;
+
+  --r-card: 14px;
+  --accent: #005bb8;
+  --g-bg:
+    radial-gradient(70% 38% at 10% 0%, #7fb8ff 0%, transparent 70%),
+    radial-gradient(55% 34% at 100% 12%, #6fe0d4 0%, transparent 70%),
+    radial-gradient(65% 38% at 85% 62%, #a9ccff 0%, transparent 72%),
+    radial-gradient(55% 34% at 0% 88%, #ffd3ae 0%, transparent 70%),
+    linear-gradient(180deg, #e3eefc 0%, #d6e6f9 100%);
+  --g-card: rgb(255 255 255 / 0.48);
+  --g-ctl: rgb(255 255 255 / 0.55);
+  --g-edge: rgb(255 255 255 / 0.9);
+  --g-shadow: 0 10px 34px rgb(40 90 170 / 0.16);
+  --g-pop: rgb(255 255 255 / 0.74);
+  --r-ctl: 10px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --accent: #4da3ff;
+  --g-bg:
+    radial-gradient(70% 36% at 10% 0%, rgb(10 132 255 / 0.32) 0%, transparent 70%),
+    radial-gradient(55% 32% at 100% 14%, rgb(48 209 190 / 0.2) 0%, transparent 70%),
+    linear-gradient(180deg, #08142a 0%, #04070f 55%, #000000 100%);
+  --g-card: rgb(40 48 66 / 0.5);
+  --g-ctl: rgb(255 255 255 / 0.07);
+  --g-edge: rgb(255 255 255 / 0.14);
+  --g-shadow: 0 10px 34px rgb(0 0 0 / 0.45);
+  --g-pop: rgb(46 54 74 / 0.78);
+  --plane: #000000;
+  --surface: #1c1c1e;
+  --ink: #ffffff;
+  --ink-2: #a1a1a6;
+  --grid: #38383a;
+  --axis: #48484a;
+  --ring: rgb(255 255 255 / 0.1);
+  --track: #2c2c2e;
+  --hover: #2c2c2e;
+  --ctl-border: #48484a;
+  --btn-bg: #0a84ff;
+  --btn-fg: #ffffff;
+  --seg-on: #636366;
+  --warn-icon: #fbb315;
+  --good-text: #53c556;
+  --bad-text: #ff7b72;
+  --pace: #8e9aae;
+  --line-actual: #0a84ff;
+  --line-proj: #e5b04a;
+
+  --s1: #c48a62;
+  --s2: #e76624;
+  --s3: #00a888;
+  --s4: #d28e05;
+  --s5: #e24d8b;
+  --s6: #0aac23;
+  --s7: #9887ef;
+  --s8: #eb6263;
+}
