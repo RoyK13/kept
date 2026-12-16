@@ -62,15 +62,20 @@ export default function AddExpense() {
     if (!valid || saving) return
     setSaving(true)
     if (categoryId) localStorage.setItem('kept-last-category', categoryId)
-    await save({
-      kind,
-      amountPaise: rupeesToPaise(amountNum),
-      occurredOn: date,
-      categoryId: kind === 'expense' ? categoryId : null,
-      payee: payee.trim() || null,
-      categorySource: source,
-      confidence: source === 'user' ? null : source === 'learned' ? 1 : 0.8,
-    })
+    try {
+      await save({
+        kind,
+        amountPaise: rupeesToPaise(amountNum),
+        occurredOn: date,
+        categoryId: kind === 'expense' ? categoryId : null,
+        payee: payee.trim() || null,
+        categorySource: source,
+        confidence: source === 'user' ? null : source === 'learned' ? 1 : 0.8,
+      })
+    } catch (e) {
+      setSaving(false)
+      throw e
+    }
     setDone(true)
     await afterSaveBeat()
     nav('/')

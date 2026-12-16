@@ -61,7 +61,7 @@ export default function Funds() {
             <CardTitle>Your watchlist</CardTitle>
             {watch.isPending ? (
               <Skeleton className="h-16" />
-            ) : watch.isError ? (
+            ) : watch.isError && !watch.data ? (
               <p className="text-ink-2">
                 Could not load your list. Check your connection and reload.
               </p>

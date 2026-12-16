@@ -39,10 +39,9 @@ function MoveToSavings({
     await updateSettings({
       savingsPaise: before + amount,
       savingsUpdatedOn: new Date().toISOString().slice(0, 10),
-    })
+    }).finally(() => setBusy(false))
     localStorage.setItem(movedKey(month), '1')
     setMoved(true)
-    setBusy(false)
     toast.show(`Added ${formatINR(amount)} to savings`, () => {
       localStorage.removeItem(movedKey(month))
       setMoved(false)

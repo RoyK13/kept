@@ -12,6 +12,14 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabaseClient'
 import { createSupabaseStore } from './supabaseStore'
 import { createDemoStore } from './demoStore'
+import { readOnlyWhenOffline } from './offline'
+import {
+  clearOfflineCache,
+  forgetStoredSession,
+  hasStoredSession,
+  savedOwner,
+  setCacheOwner,
+} from './offlineCache'
 import type { Store } from './store'
 
 type Mode = 'loading' | 'signedOut' | 'demo' | 'user'
@@ -41,26 +49,58 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(!supabase)
   const [demo, setDemo] = useState(() => sessionStorage.getItem(DEMO_FLAG) === '1')
+  /** Set when sign-in cannot be checked (no internet) and this device has that user's saved figures. */
+  const [offlineUserId, setOfflineUserId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!supabase) return
     let alive = true
-    supabase.auth.getSession().then(({ data }) => {
+    const openSavedCopy = () => {
+      const owner = savedOwner()
+      if (!alive || !owner || !hasStoredSession()) return
+      setOfflineUserId(owner)
+      setReady(true)
+    }
+    const forget = () => {
+      setOfflineUserId(null)
+      clearOfflineCache()
+    }
+    // Checking an expired sign-in can hang for a long time without a connection.
+    if (!navigator.onLine) openSavedCopy()
+    const slow = window.setTimeout(openSavedCopy, 4000)
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      window.clearTimeout(slow)
       if (!alive) return
-      setSession(data.session)
+      if (data.session) setSession(data.session)
+      else if (error && (!navigator.onLine || error.name === 'AuthRetryableFetchError'))
+        openSavedCopy()
+      else forget()
       setReady(true)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (s) setSession(s)
+      else if (event === 'SIGNED_OUT') {
+        forget()
+        setSession(null)
+        qc.clear()
+      }
+    })
     return () => {
       alive = false
+      window.clearTimeout(slow)
       sub.subscription.unsubscribe()
     }
-  }, [])
+  }, [qc])
 
-  const userId = session?.user.id ?? null
+  const userId = session?.user.id ?? offlineUserId
+
+  useEffect(() => {
+    if (userId) setCacheOwner(userId)
+  }, [userId])
 
   const store = useMemo<Store | null>(() => {
-    if (userId && supabase) return createSupabaseStore(supabase, userId)
+    if (userId && supabase) return readOnlyWhenOffline(createSupabaseStore(supabase, userId))
     if (demo) return getDemoStore()
     return null
   }, [userId, demo])
@@ -96,7 +136,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     sessionStorage.removeItem(DEMO_FLAG)
     demoStore = null
     setDemo(false)
-    if (supabase) await supabase.auth.signOut()
+    // Erase the saved figures first, so they are gone even if the rest fails.
+    clearOfflineCache()
+    setOfflineUserId(null)
+    if (supabase) {
+      if (navigator.onLine) await supabase.auth.signOut()
+      else {
+        forgetStoredSession()
+        setSession(null)
+      }
+    }
     qc.clear()
   }, [qc])
 

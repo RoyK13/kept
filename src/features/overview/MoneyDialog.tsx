@@ -45,12 +45,15 @@ export function MoneyDialog({
     const c = carried.trim() === '' ? 0 : parseRupees(carried)
     const s = savings.trim() === '' ? 0 : parseRupees(savings)
     const e = expected.trim() === '' ? null : parseRupees(expected)
-    await upsertMonth(month, {
-      carriedOverPaise: rupeesToPaise(c ?? 0),
-      expectedIncomePaise: e === null ? null : rupeesToPaise(e),
-    })
-    await updateSettings({ savingsPaise: rupeesToPaise(s ?? 0), savingsUpdatedOn: today })
-    setBusy(false)
+    try {
+      await upsertMonth(month, {
+        carriedOverPaise: rupeesToPaise(c ?? 0),
+        expectedIncomePaise: e === null ? null : rupeesToPaise(e),
+      })
+      await updateSettings({ savingsPaise: rupeesToPaise(s ?? 0), savingsUpdatedOn: today })
+    } finally {
+      setBusy(false)
+    }
     setSaved(true)
     await afterSaveBeat()
     setSaved(false)
@@ -66,8 +69,7 @@ export function MoneyDialog({
       amountPaise: rupeesToPaise(v),
       occurredOn: today,
       payee: incFrom.trim() || null,
-    })
-    setBusy(false)
+    }).finally(() => setBusy(false))
     setIncAmt('')
     setIncFrom('')
     toast.show(`Added income ${formatINR(saved.amountPaise)}`)
@@ -113,7 +115,7 @@ export function MoneyDialog({
           </span>
         </label>
 
-        <fieldset className="grid gap-2 rounded-ctl border border-ring p-3">
+        <fieldset className="grid min-w-0 gap-2 rounded-ctl border border-ring p-3">
           <legend className="px-1 text-[13px] font-medium">Money came in today</legend>
           <div className="flex gap-2">
             <input

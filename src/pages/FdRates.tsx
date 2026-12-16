@@ -47,7 +47,7 @@ export default function FdRates() {
           <Skeleton className="h-24" />
           <Skeleton className="h-40" />
         </div>
-      ) : rates.isError ? (
+      ) : rates.isError && !rates.data ? (
         <EmptyState
           title="Could not load the rates"
           body="Check your connection and reload. Nothing else in Kept is affected."

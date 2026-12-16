@@ -49,6 +49,7 @@ Being clear about limits is part of being trustworthy.
 - **UPI share target**: share a payment from a UPI app into Kept, once it is installed to the home screen.
 - **FD rates**: current fixed deposit rates from public sources, refreshed weekly, with an estimate of interest on your idle savings before and after tax.
 - **Mutual fund NAVs**: daily NAVs from AMFI's official file for a watchlist you choose, with optional unit counts for a holdings total. Information only.
+- **Works offline for viewing**: the app opens with no internet and shows the figures last loaded on that device. Nothing can be changed until you reconnect.
 - **Your data**: export everything, delete the account, light, dark or automatic theme.
 
 ## Architecture
@@ -94,6 +95,10 @@ Every user-owned table has a `user_id` and a row-level security policy that allo
 | `merchant_rules`         | Remembered merchant to category corrections                                                      |
 | `mf_watchlist`           | Funds a user follows, and optional unit counts                                                   |
 | `fd_rates`, `mf_schemes` | Shared public data, readable by signed-in users and written only by the scheduled functions      |
+
+### Offline
+
+A service worker, generated at build time, keeps the app's own files. The last loaded figures are saved in the browser's local storage for the signed-in user (`src/data/offlineCache.ts`), erased on sign-out, and never include demo data. Offline, the store refuses every write (`src/data/offline.ts`), so nothing looks saved when it is not.
 
 ### Money is integers
 
@@ -162,7 +167,7 @@ src/
   pages/           Overview, Activity, Budgets, Settings, FD rates, Funds, Share, Privacy, Terms
   components/      layout and UI building blocks
 supabase/          SQL files, edge functions (delete-account, fd-rates, mf-navs), pgTAP tests
-public/            manifest, icons, service worker stub, hosting headers and redirects
+public/            manifest, icons, hosting headers and redirects
 docs/design/       the design drawings the UI was built from
 e2e/               browser scripts
 ```

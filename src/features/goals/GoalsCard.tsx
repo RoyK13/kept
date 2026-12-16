@@ -68,7 +68,7 @@ export function GoalsCard({ setAsidePaise }: { setAsidePaise: Paise }) {
         away each month to reach it by your date. It does not move any money.
       </p>
 
-      {goals.isError ? (
+      {goals.isError && !goals.data ? (
         <p role="alert" className="mt-3 text-[13px] font-medium text-bad">
           Goals could not be loaded. If you have not run supabase/goals.sql in your database yet,
           that is why.

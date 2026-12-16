@@ -12,6 +12,7 @@ import {
   useRecentTransactions,
   useSettings,
 } from '@/data/hooks'
+import { useOnline } from '@/data/offline'
 import { buildDashboard } from '@/features/overview/buildDashboard'
 import {
   CategoryCard,
@@ -47,6 +48,7 @@ export default function Overview() {
       ? realToday
       : `${month.slice(0, 7)}-${String(daysInMonth(month)).padStart(2, '0')}`
 
+  const online = useOnline()
   const settings = useSettings()
   const categories = useCategories()
   const txns = useRecentTransactions(today)
@@ -56,8 +58,9 @@ export default function Overview() {
   const bills = useBills()
 
   const queries = [settings, categories, txns, monthRow, budgets, prevBudgets, bills]
-  const failed = queries.some((q) => q.isError)
-  const ready = queries.every((q) => q.isSuccess)
+  // Saved figures stay on screen when a refresh fails, so only missing data counts as a failure.
+  const failed = queries.some((q) => q.isError && q.data === undefined)
+  const ready = queries.every((q) => q.data !== undefined)
 
   const header = (
     <div className="mb-6 flex min-h-11 items-center justify-between gap-3">
@@ -96,6 +99,18 @@ export default function Overview() {
       </div>
     </div>
   )
+
+  if (!ready && !online) {
+    return (
+      <>
+        {header}
+        <EmptyState
+          title="Not saved on this device"
+          body="Connect to the internet to see this month."
+        />
+      </>
+    )
+  }
 
   if (failed) {
     return (

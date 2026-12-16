@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { addMonths, monthStart, type ISODate } from '@/lib/finance/dates'
 import { useAppData, useStore } from './AppData'
 import type { Budget, NewBill, NewGoal, NewTransaction, Settings, Transaction } from './types'
@@ -22,10 +22,30 @@ export function useCategories() {
 export function useTransactions(from: ISODate, to: ISODate) {
   const store = useStore()
   const key = useKey()
+  const qc = useQueryClient()
   return useQuery({
     queryKey: [key, 'transactions', from, to],
     queryFn: () => store.listTransactions({ from, to }),
+    // Offline on a later day, the date range is new, so use the saved entries that cover it.
+    placeholderData: () =>
+      navigator.onLine ? undefined : savedTransactions(qc, key, from, to),
   })
+}
+
+export function savedTransactions(
+  qc: QueryClient,
+  key: string,
+  from: ISODate,
+  to: ISODate,
+): Transaction[] | undefined {
+  const newest = qc
+    .getQueryCache()
+    .findAll({ queryKey: [key, 'transactions'] })
+    .filter((q) => q.state.data !== undefined && String(q.queryKey[2]) <= from)
+    .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)[0]
+  return (newest?.state.data as Transaction[] | undefined)?.filter(
+    (t) => t.occurredOn >= from && t.occurredOn <= to,
+  )
 }
 
 /** The current month and the three before it, enough for averages and the income range. */

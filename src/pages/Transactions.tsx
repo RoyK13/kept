@@ -7,6 +7,7 @@ import { catColor, dayLabel, monthLabel } from '@/lib/format'
 import { merchantKey } from '@/lib/parse/quickAdd'
 import { useToday } from '@/lib/useToday'
 import { useActions, useCategories, useTransactions } from '@/data/hooks'
+import { useOnline } from '@/data/offline'
 import type { Transaction } from '@/data/types'
 import { Chip } from '@/components/ui/Chip'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -41,6 +42,7 @@ export default function Transactions() {
 
   const to = `${month.slice(0, 7)}-${String(daysInMonth(month)).padStart(2, '0')}`
   const txns = useTransactions(month, to)
+  const online = useOnline()
   const categories = useCategories()
 
   const shown = useMemo(() => {
@@ -155,13 +157,18 @@ export default function Transactions() {
           ))}
       </div>
 
-      {txns.isPending ? (
+      {!txns.data && !online ? (
+        <EmptyState
+          title="Not saved on this device"
+          body="Connect to the internet to see this month."
+        />
+      ) : txns.isPending ? (
         <div className="grid gap-2" aria-busy="true">
           <Skeleton className="h-12" />
           <Skeleton className="h-12" />
           <Skeleton className="h-12" />
         </div>
-      ) : txns.isError ? (
+      ) : txns.isError && !txns.data ? (
         <EmptyState title="Could not load transactions" body="Check your connection and refresh." />
       ) : groups.length === 0 ? (
         <EmptyState

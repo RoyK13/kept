@@ -1,6 +1,18 @@
 import { Outlet } from 'react-router'
 import { useAppData } from '@/data/AppData'
-import { useSettings } from '@/data/hooks'
+import {
+  useBills,
+  useBudgets,
+  useCategories,
+  useGoals,
+  useMerchantRules,
+  useMonthRow,
+  useRecentTransactions,
+  useSettings,
+} from '@/data/hooks'
+import { useOnline } from '@/data/offline'
+import { addMonths, monthStart } from '@/lib/finance/dates'
+import { useToday } from '@/lib/useToday'
 import { Welcome } from '@/features/auth/Welcome'
 import { Onboarding } from '@/features/auth/Onboarding'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -15,11 +27,41 @@ function Loading() {
   )
 }
 
+/** Loads what the main screens need, so all of them are saved for offline viewing. */
+function useWarmOfflineCopy() {
+  const today = useToday()
+  const month = monthStart(today)
+  useCategories()
+  useRecentTransactions(today)
+  useMonthRow(month)
+  useBudgets(month)
+  useBudgets(addMonths(month, -1))
+  useBills()
+  useGoals()
+  useMerchantRules()
+}
+
 function Onboarded() {
   const settings = useSettings()
-  if (settings.isPending) return <Loading />
-  if (settings.isError) {
-    return <p className="p-6 text-ink-2">Could not load your settings. Check your connection and refresh.</p>
+  const online = useOnline()
+  useWarmOfflineCopy()
+  if (!settings.data) {
+    if (!online) {
+      return (
+        <p className="p-6 text-ink-2">
+          You are offline and nothing is saved on this device yet. Connect to the internet and open
+          Kept once.
+        </p>
+      )
+    }
+    if (settings.isError) {
+      return (
+        <p className="p-6 text-ink-2">
+          Could not load your settings. Check your connection and refresh.
+        </p>
+      )
+    }
+    return <Loading />
   }
   if (!settings.data.onboarded) return <Onboarding />
   return <Outlet />

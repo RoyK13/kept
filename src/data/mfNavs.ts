@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabaseClient'
 import { useAppData } from './AppData'
+import { assertOnline } from './offline'
 
 export type Scheme = {
   code: string
@@ -104,7 +105,9 @@ export function useWatchActions() {
   const { storeKey } = useAppData()
   const refresh = () => qc.invalidateQueries({ queryKey: [storeKey, 'mf-watchlist'] })
   const add = useMutation({
+    networkMode: 'always',
     mutationFn: async (code: string) => {
+      assertOnline()
       const { error } = await supabase!.from('mf_watchlist').insert({ scheme_code: code })
       // Already on the list is not a problem.
       if (error && error.code !== '23505') throw new Error(error.message)
@@ -112,7 +115,9 @@ export function useWatchActions() {
     onSuccess: refresh,
   })
   const setUnits = useMutation({
+    networkMode: 'always',
     mutationFn: async ({ code, units }: { code: string; units: number | null }) => {
+      assertOnline()
       const { error } = await supabase!
         .from('mf_watchlist')
         .update({ units })
@@ -122,7 +127,9 @@ export function useWatchActions() {
     onSuccess: refresh,
   })
   const remove = useMutation({
+    networkMode: 'always',
     mutationFn: async (code: string) => {
+      assertOnline()
       const { error } = await supabase!.from('mf_watchlist').delete().eq('scheme_code', code)
       if (error) throw new Error(error.message)
     },

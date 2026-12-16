@@ -67,6 +67,15 @@ export function Privacy() {
         only read and change its own rows. Sign-in with Google is handled by Google and Supabase.
         Hosting: Supabase, in the eu-west-2 region (London).
       </p>
+      <H2>The copy on your device</H2>
+      <p>
+        So that Kept opens with no internet, your browser keeps the app&apos;s files and a copy of
+        the figures you last loaded, including transactions, budgets, bills, goals and your fund
+        watchlist. The copy is not encrypted by Kept, so anyone who can use your unlocked device and
+        browser can read it. It is erased when you sign out. If you delete your account, a copy on
+        another device stays until Kept is next opened there with internet and its sign-in is
+        checked again. On a shared computer, sign out when you finish.
+      </p>
       <H2>Your choices</H2>
       <p>
         You can export your entries as JSON or CSV, or delete your account and all of its data,

@@ -12,6 +12,7 @@ import { Segmented } from '@/components/ui/Segmented'
 import { useTheme } from '@/lib/useTheme'
 import { cn } from '@/lib/cn'
 import { Wordmark } from '@/components/brand/Wordmark'
+import { OfflineNotice } from './OfflineNotice'
 
 const NAV = [
   { to: '/', label: 'Overview', Icon: HouseSimple, end: true },
@@ -67,6 +68,7 @@ export function AppShell() {
       </aside>
 
       <main className="min-w-0 px-4 pb-28 pt-4 md:px-6 md:pb-8 md:pt-[18px]">
+        <OfflineNotice />
         <Outlet />
       </main>
 
