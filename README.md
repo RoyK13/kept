@@ -49,7 +49,7 @@ Being clear about limits is part of being trustworthy.
 - **UPI share target**: share a payment from a UPI app into Kept, once it is installed to the home screen.
 - **FD rates**: current fixed deposit rates from public sources, refreshed weekly, with an estimate of interest on your idle savings before and after tax.
 - **Mutual fund NAVs**: daily NAVs from AMFI's official file for a watchlist you choose, with optional unit counts for a holdings total. Information only.
-- **Works offline for viewing**: the app opens with no internet and shows the figures last loaded on that device. Nothing can be changed until you reconnect.
+- **Works offline**: the app opens with no internet and shows the figures last loaded on that device. Expenses and income can be added offline and sync when you reconnect. Other changes need a connection.
 - **Your data**: export everything, delete the account, light, dark or automatic theme.
 
 ## Architecture
@@ -98,7 +98,7 @@ Every user-owned table has a `user_id` and a row-level security policy that allo
 
 ### Offline
 
-A service worker, generated at build time, keeps the app's own files. The last loaded figures are saved in the browser's local storage for the signed-in user (`src/data/offlineCache.ts`), erased on sign-out, and never include demo data. Offline, the store refuses every write (`src/data/offline.ts`), so nothing looks saved when it is not.
+A service worker, generated at build time, keeps the app's own files. The last loaded figures are saved in the browser's local storage for the signed-in user (`src/data/offlineCache.ts`), erased on sign-out, and never include demo data. New expenses and income wait in an outbox on the device (`src/data/outbox.ts`), each with an id made there so a retry cannot add it twice. Every other write is refused offline (`src/data/offline.ts`), so nothing looks saved when it is not.
 
 ### Money is integers
 

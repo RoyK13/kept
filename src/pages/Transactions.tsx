@@ -79,6 +79,8 @@ export default function Transactions() {
       ? (txns.data ?? []).filter(
           (x) => x.id !== t.id && x.categoryId === null && x.payee && merchantKey(x.payee) === key,
         )
+        // Offline, only entries still on this device can be changed.
+        .filter((x) => navigator.onLine || x.unsynced)
       : []
     await updateTransaction(t.id, { categoryId, categorySource: 'user', confidence: null })
     await Promise.all(
@@ -208,6 +210,11 @@ export default function Transactions() {
                             {t.payee || (t.kind === 'income' ? 'Income' : 'Expense')}
                           </span>
                           <span className="text-xs text-ink-2">
+                            {t.unsynced && (
+                              <span className="mr-1.5 font-medium">
+                                {t.syncError ? 'Not accepted' : 'Waiting to sync'} ·
+                              </span>
+                            )}
                             {state && <span className="mr-1.5 font-medium">{state} ·</span>}
                             {t.kind === 'income' ? (
                               'Income'

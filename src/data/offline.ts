@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { onlineManager } from '@tanstack/react-query'
 import type { Store } from './store'
 
-/** Offline, Kept is for looking only. This event tells the screen that a change was refused. */
+/** Offline, only adding entries works (see outbox.ts). This event says another change was refused. */
 export const OFFLINE_WRITE_EVENT = 'kept-offline-write'
 
 export class OfflineError extends Error {

@@ -1,6 +1,8 @@
+import { useMemo } from 'react'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { addMonths, monthStart, type ISODate } from '@/lib/finance/dates'
 import { useAppData, useStore } from './AppData'
+import { useQueued, withQueued } from './outbox'
 import type { Budget, NewBill, NewGoal, NewTransaction, Settings, Transaction } from './types'
 
 function useKey() {
@@ -23,13 +25,18 @@ export function useTransactions(from: ISODate, to: ISODate) {
   const store = useStore()
   const key = useKey()
   const qc = useQueryClient()
-  return useQuery({
+  const queued = useQueued(key.startsWith('user:') ? key.slice(5) : null)
+  const query = useQuery({
     queryKey: [key, 'transactions', from, to],
     queryFn: () => store.listTransactions({ from, to }),
     // Offline on a later day, the date range is new, so use the saved entries that cover it.
-    placeholderData: () =>
-      navigator.onLine ? undefined : savedTransactions(qc, key, from, to),
+    placeholderData: () => (navigator.onLine ? undefined : savedTransactions(qc, key, from, to)),
   })
+  const data = useMemo(
+    () => query.data && withQueued(query.data, queued, from, to),
+    [query.data, queued, from, to],
+  )
+  return { ...query, data }
 }
 
 export function savedTransactions(

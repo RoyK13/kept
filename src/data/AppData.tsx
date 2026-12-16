@@ -13,6 +13,7 @@ import { supabase } from './supabaseClient'
 import { createSupabaseStore } from './supabaseStore'
 import { createDemoStore } from './demoStore'
 import { readOnlyWhenOffline } from './offline'
+import { clearOutbox, flushOutbox, readOutbox, subscribeOutbox, withOutbox } from './outbox'
 import {
   clearOfflineCache,
   forgetStoredSession,
@@ -100,10 +101,35 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }, [userId])
 
   const store = useMemo<Store | null>(() => {
-    if (userId && supabase) return readOnlyWhenOffline(createSupabaseStore(supabase, userId))
+    if (userId && supabase)
+      return withOutbox(readOnlyWhenOffline(createSupabaseStore(supabase, userId)), userId)
     if (demo) return getDemoStore()
     return null
   }, [userId, demo])
+
+  // Send entries added offline: on start, on reconnecting, and every half minute while any wait.
+  useEffect(() => {
+    if (!userId || !supabase) return
+    const client = supabase
+    const server = createSupabaseStore(client, userId)
+    const send = async () => {
+      const box = readOutbox(userId)
+      if (!navigator.onLine || (!box.entries.some((e) => !e.error) && !box.rules.length)) return
+      // Without a live sign-in the database would refuse them.
+      const { data } = await client.auth.getSession()
+      if (data.session?.user.id === userId) await flushOutbox(userId, server, qc)
+    }
+    const run = () => void send()
+    run()
+    window.addEventListener('online', run)
+    const unsubscribe = subscribeOutbox(run)
+    const timer = window.setInterval(run, 30_000)
+    return () => {
+      window.removeEventListener('online', run)
+      unsubscribe()
+      window.clearInterval(timer)
+    }
+  }, [userId, qc])
 
   const mode: Mode = !ready ? 'loading' : userId ? 'user' : demo ? 'demo' : 'signedOut'
   const storeKey = userId ? `user:${userId}` : demo ? 'demo' : 'none'
@@ -138,6 +164,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setDemo(false)
     // Erase the saved figures first, so they are gone even if the rest fails.
     clearOfflineCache()
+    if (userId) clearOutbox(userId)
     setOfflineUserId(null)
     if (supabase) {
       if (navigator.onLine) await supabase.auth.signOut()
@@ -147,7 +174,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       }
     }
     qc.clear()
-  }, [qc])
+  }, [qc, userId])
 
   const startDemo = useCallback(() => {
     demoStore = null

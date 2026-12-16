@@ -70,20 +70,24 @@ export default function Share() {
   useEffect(() => {
     let live = true
     if (!valid || !date) return
-    void store.listTransactions({ from: date, to: date }).then((existing) => {
-      if (!live) return
-      setDup(
-        isDuplicate(
-          {
-            kind,
-            amountPaise: rupeesToPaise(amountNum),
-            occurredOn: date,
-            upiRef: parsed.ok ? parsed.upiRef : null,
-          },
-          existing,
-        ),
-      )
-    })
+    void store
+      .listTransactions({ from: date, to: date })
+      .then((existing) => {
+        if (!live) return
+        setDup(
+          isDuplicate(
+            {
+              kind,
+              amountPaise: rupeesToPaise(amountNum),
+              occurredOn: date,
+              upiRef: parsed.ok ? parsed.upiRef : null,
+            },
+            existing,
+          ),
+        )
+      })
+      // Offline there is nothing to compare with, so there is no warning.
+      .catch(() => {})
     return () => {
       live = false
     }

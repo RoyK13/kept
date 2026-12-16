@@ -74,7 +74,9 @@ export function Privacy() {
         watchlist. The copy is not encrypted by Kept, so anyone who can use your unlocked device and
         browser can read it. It is erased when you sign out. If you delete your account, a copy on
         another device stays until Kept is next opened there with internet and its sign-in is
-        checked again. On a shared computer, sign out when you finish.
+        checked again. Expenses and income you add with no internet are also held on the device
+        until they are sent. Signing out deletes any that have not been sent, after warning you. On a
+        shared computer, sign out when you finish.
       </p>
       <H2>Your choices</H2>
       <p>

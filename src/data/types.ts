@@ -23,6 +23,10 @@ export type Transaction = {
   status: 'completed' | 'pending' | 'failed' | 'reversed' | 'excluded'
   categorySource: 'rule' | 'learned' | 'ai' | 'user' | null
   confidence: number | null
+  /** Set only on entries still waiting on this device to be sent. */
+  unsynced?: boolean
+  /** Why the server refused a waiting entry. */
+  syncError?: string | null
 }
 
 export type NewTransaction = Pick<Transaction, 'kind' | 'amountPaise' | 'occurredOn'> &

@@ -76,6 +76,10 @@ export function StatementImport() {
       setError('That file is over 10 MB. Export a shorter date range and try again.')
       return
     }
+    if (!navigator.onLine) {
+      setError('Importing a statement needs an internet connection.')
+      return
+    }
     setBusy(true)
     try {
       const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf'

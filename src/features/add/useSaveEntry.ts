@@ -55,7 +55,7 @@ export function useSaveEntry() {
       }
       const where = categories.find((c) => c.id === d.categoryId)?.name
       toast.show(
-        `Added ${formatINR(d.amountPaise)}${where ? ` to ${where}` : ''}`,
+        `Added ${formatINR(d.amountPaise)}${where ? ` to ${where}` : ''}${saved.unsynced ? '. Waiting to sync' : ''}`,
         () => void deleteTransaction(saved.id),
       )
       return saved

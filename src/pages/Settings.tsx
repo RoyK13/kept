@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAppData, useStore } from '@/data/AppData'
+import { useQueued } from '@/data/outbox'
 import { useSettings, useActions } from '@/data/hooks'
 import { useTheme } from '@/lib/useTheme'
 import { useToday } from '@/lib/useToday'
@@ -215,6 +216,9 @@ function DataCard() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const stamp = useToday()
+  const { storeKey } = useAppData()
+  const unsent = useQueued(storeKey.startsWith('user:') ? storeKey.slice(5) : null).length
+  const [leaving, setLeaving] = useState(false)
 
   async function exportJson() {
     download(
@@ -257,10 +261,28 @@ function DataCard() {
         <Button variant="secondary" onClick={() => void exportCsv()}>
           Export transactions (CSV)
         </Button>
-        <Button variant="secondary" onClick={() => void signOut()}>
+        <Button
+          variant="secondary"
+          onClick={() => (unsent ? setLeaving(true) : void signOut())}
+        >
           {mode === 'demo' ? 'Leave demo' : 'Sign out'}
         </Button>
       </div>
+      {leaving && (
+<Dialog open={leaving} onClose={() => setLeaving(false)} title="Entries not synced yet">
+        <p className="mb-4 text-[13.5px] text-ink-2">
+          {unsent === 1 ? '1 entry has' : `${unsent} entries have`} not been sent. Signing out deletes
+          {unsent === 1 ? ' it' : ' them'} from this device for good. To keep
+          {unsent === 1 ? ' it' : ' them'}, cancel and connect to the internet first.
+        </p>
+        <div className="flex gap-2">
+          <Button onClick={() => setLeaving(false)}>Cancel</Button>
+          <Button variant="secondary" onClick={() => void signOut()}>
+            Sign out and delete
+          </Button>
+        </div>
+      </Dialog>
+)}
       <div className="mt-5 border-t border-grid pt-4">
         <h3 className="text-[13.5px] font-medium">Delete account</h3>
         <p className="mt-1 max-w-md text-[13px] text-ink-2">

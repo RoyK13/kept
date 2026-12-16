@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
+import { AppDataProvider } from '@/data/AppData'
 
 beforeAll(() => {
   window.matchMedia ??= ((q: string) => ({
@@ -16,13 +17,15 @@ beforeAll(() => {
 function renderShell() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter>
-        <Routes>
-          <Route element={<AppShell />}>
-            <Route index element={<p>home</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
+      <AppDataProvider>
+        <MemoryRouter>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route index element={<p>home</p>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </AppDataProvider>
     </QueryClientProvider>,
   )
 }

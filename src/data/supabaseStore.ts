@@ -127,8 +127,9 @@ const mapRule = (r: Row): MerchantRule => ({
   categoryId: r.category_id as string,
 })
 
-function ok<T>(res: { data: T | null; error: { message: string } | null }): T {
-  if (res.error) throw new Error(res.error.message)
+function ok<T>(res: { data: T | null; error: { message: string; code?: string } | null }): T {
+  // The code tells a refused entry apart from a lost connection.
+  if (res.error) throw Object.assign(new Error(res.error.message), { code: res.error.code })
   return res.data as T
 }
 
