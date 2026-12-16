@@ -220,22 +220,39 @@ function DataCard() {
   const unsent = useQueued(storeKey.startsWith('user:') ? storeKey.slice(5) : null).length
   const [leaving, setLeaving] = useState(false)
 
-  async function exportJson() {
-    download(
-      `kept-export-${stamp}.json`,
-      'application/json',
-      JSON.stringify(await store.exportAll(), null, 2),
-    )
-    toast.show('Exported everything as JSON')
+  /** Export reads a fresh, complete copy from the server, so it needs a connection. */
+  async function exportFile(make: () => Promise<void>) {
+    if (mode !== 'demo' && !navigator.onLine) {
+      toast.show('Exporting needs an internet connection.')
+      return
+    }
+    try {
+      await make()
+    } catch {
+      toast.show('Could not export. Check your connection and try again.')
+    }
   }
-  async function exportCsv() {
-    download(
-      `kept-transactions-${stamp}.csv`,
-      'text/csv',
-      transactionsToCsv(await store.exportAll()),
-    )
-    toast.show('Exported transactions as CSV')
-  }
+
+  const exportJson = () =>
+    exportFile(async () => {
+      download(
+        `kept-export-${stamp}.json`,
+        'application/json',
+        JSON.stringify(await store.exportAll(), null, 2),
+      )
+      toast.show('Exported everything as JSON')
+    })
+
+  const exportCsv = () =>
+    exportFile(async () => {
+      download(
+        `kept-transactions-${stamp}.csv`,
+        'text/csv',
+        transactionsToCsv(await store.exportAll()),
+      )
+      toast.show('Exported transactions as CSV')
+    })
+
   async function remove() {
     setBusy(true)
     setError(null)
@@ -261,28 +278,26 @@ function DataCard() {
         <Button variant="secondary" onClick={() => void exportCsv()}>
           Export transactions (CSV)
         </Button>
-        <Button
-          variant="secondary"
-          onClick={() => (unsent ? setLeaving(true) : void signOut())}
-        >
+        <Button variant="secondary" onClick={() => (unsent ? setLeaving(true) : void signOut())}>
           {mode === 'demo' ? 'Leave demo' : 'Sign out'}
         </Button>
       </div>
       {leaving && (
-<Dialog open={leaving} onClose={() => setLeaving(false)} title="Entries not synced yet">
-        <p className="mb-4 text-[13.5px] text-ink-2">
-          {unsent === 1 ? '1 entry has' : `${unsent} entries have`} not been sent. Signing out deletes
-          {unsent === 1 ? ' it' : ' them'} from this device for good. To keep
-          {unsent === 1 ? ' it' : ' them'}, cancel and connect to the internet first.
-        </p>
-        <div className="flex gap-2">
-          <Button onClick={() => setLeaving(false)}>Cancel</Button>
-          <Button variant="secondary" onClick={() => void signOut()}>
-            Sign out and delete
-          </Button>
-        </div>
-      </Dialog>
-)}
+        <Dialog open={leaving} onClose={() => setLeaving(false)} title="Entries not synced yet">
+          <p className="mb-4 text-[13.5px] text-ink-2">
+            {unsent === 1 ? '1 entry has' : `${unsent} entries have`} not been sent. Signing out
+            deletes
+            {unsent === 1 ? ' it' : ' them'} from this device for good. To keep
+            {unsent === 1 ? ' it' : ' them'}, cancel and connect to the internet first.
+          </p>
+          <div className="flex gap-2">
+            <Button onClick={() => setLeaving(false)}>Cancel</Button>
+            <Button variant="secondary" onClick={() => void signOut()}>
+              Sign out and delete
+            </Button>
+          </div>
+        </Dialog>
+      )}
       <div className="mt-5 border-t border-grid pt-4">
         <h3 className="text-[13.5px] font-medium">Delete account</h3>
         <p className="mt-1 max-w-md text-[13px] text-ink-2">
