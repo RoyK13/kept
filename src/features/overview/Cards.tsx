@@ -169,6 +169,7 @@ export function CushionCard({
   const scaleMax = Math.max(4, Math.ceil(Math.max(settings.cushionTargetMonths, months ?? 0) + 1))
   const fill = months === null ? 0 : Math.min(100, (months / scaleMax) * 100)
   const target = (settings.cushionTargetMonths / scaleMax) * 100
+  const unit = (n: number) => (n === 1 ? 'month' : 'months')
   return (
     <Card>
       <div className="text-[13px] font-medium text-ink-2">Cushion</div>
@@ -179,12 +180,22 @@ export function CushionCard({
       ) : (
         <>
           <div className="mb-1 mt-2.5 text-4xl font-semibold tracking-tight" data-testid="cushion">
-            {months} <small className="text-[15px] font-medium text-ink-2">months</small>
+            {months} <small className="text-[15px] font-medium text-ink-2">{unit(months)}</small>
           </div>
           <p className="text-[12.5px] text-ink-2">
-            {formatINR(settings.savingsPaise)} saved covers {months} months at your usual spending.
+            {formatINR(settings.savingsPaise)} saved covers {months} {unit(months)} at your usual
+            spending.
           </p>
-          <div className="relative mb-2 mt-5 h-2 rounded bg-track">
+          {/* Shifted back by the same share as its position, so it stays inside at either end. */}
+          <div className="mb-2 mt-4 flex text-[11.5px] text-ink-2">
+            <span
+              className="relative whitespace-nowrap"
+              style={{ left: `${target}%`, transform: `translateX(-${target}%)` }}
+            >
+              Your target, {settings.cushionTargetMonths}
+            </span>
+          </div>
+          <div className="relative mb-2 h-2 rounded bg-track">
             <i
               className="bar-fill absolute inset-y-0 left-0 rounded bg-btn"
               style={{ width: `${fill}%` }}
@@ -194,14 +205,8 @@ export function CushionCard({
               style={{ left: `${target}%` }}
             />
           </div>
-          <div className="relative flex justify-between text-[11.5px] text-ink-2">
+          <div className="flex justify-between text-[11.5px] text-ink-2">
             <span>0</span>
-            <span
-              className="absolute -translate-x-1/2 whitespace-nowrap"
-              style={{ left: `${target}%` }}
-            >
-              Your target, {settings.cushionTargetMonths}
-            </span>
             <span>{scaleMax}</span>
           </div>
         </>
@@ -447,7 +452,8 @@ export function LeanCard({ d, settings }: { d: Dashboard; settings: Settings }) 
                 })}
               </dl>
               <p className="mt-3 text-xs text-ink-2">
-                Your target is {settings.cushionTargetMonths} months. Spending as usual is your
+                Your target is {settings.cushionTargetMonths}{' '}
+                {settings.cushionTargetMonths === 1 ? 'month' : 'months'}. Spending as usual is your
                 average over the last 3 months. Bills only is just the bills you have listed, not
                 food or travel.
               </p>
