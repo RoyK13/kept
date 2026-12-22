@@ -25,7 +25,7 @@ async function openHelp() {
       </AppDataProvider>
     </QueryClientProvider>,
   )
-  await userEvent.click(screen.getByRole('button', { name: 'Help' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Ask AI' }))
   return screen.getByRole('dialog')
 }
 
@@ -48,6 +48,6 @@ test('a typed question without a sign-in says why, and the chat keeps its histor
   await userEvent.click(within(dialog).getByRole('button', { name: 'Ask' }))
   expect(await within(dialog).findByText(/need you to be signed in/)).toBeInTheDocument()
   await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Help' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Ask AI' }))
   expect(screen.getByText('how much to save')).toBeInTheDocument()
 })

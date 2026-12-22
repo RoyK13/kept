@@ -26,7 +26,7 @@ const NAV = [
 
 export function AppShell() {
   const [theme, setTheme] = useTheme()
-  // The entry screens have their own buttons along the bottom, so Help stays out of their way.
+  // The entry screens have their own buttons along the bottom, so Ask AI stays out of their way.
   const { pathname } = useLocation()
   const entering = pathname === '/add' || pathname === '/share'
   return (

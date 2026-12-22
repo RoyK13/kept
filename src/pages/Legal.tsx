@@ -70,9 +70,9 @@ export function Privacy() {
         only read and change its own rows. Sign-in with Google is handled by Google and Supabase.
         Account data hosting: Supabase, in the eu-west-2 region (London).
       </p>
-      <H2>The help chat</H2>
+      <H2>Ask AI</H2>
       <p>
-        When you type a question in Help and are signed in, the words you type are sent to
+        When you type a question in Ask AI and are signed in, the words you type are sent to
         Cloudflare&apos;s Workers AI, only to work out which answer to show. Anything you type in the
         question goes too, so leave out amounts and names you would rather not send. Your entries and
         figures are not sent: answers that use them are worked out on your device. Kept does not save
@@ -134,7 +134,7 @@ export function Terms() {
           late or wrong, and a NAV is a price, not a return or a recommendation to buy or sell.
         </li>
         <li>
-          Help can suggest how much of your income to save and how much to spend. This is simple
+          Ask AI can suggest how much of your income to save and how much to spend. This is simple
           arithmetic on what you entered and a common rule of thumb, not financial advice. Typed
           questions are matched by an AI, which can misread them.
         </li>

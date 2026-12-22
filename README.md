@@ -30,7 +30,7 @@ Being clear about limits is part of being trustworthy.
 
 - It is **not investment or tax advice**. The FD and mutual fund pages show public information only.
 - It does **not** read SMS, link to banks or move money.
-- It does **not** categorise with AI. Categories are yours, and Kept remembers a correction for the same merchant. The only AI is in Help, and it just matches a typed question to an answer.
+- It does **not** categorise with AI. Categories are yours, and Kept remembers a correction for the same merchant. The only AI is in Ask AI, and it just matches a typed question to an answer.
 - Statement import covers the layouts it has been tested on. Check the preview before saving.
 - There is **no native app** and no push reminders. It is a website that can be installed to a phone's home screen.
 - It is built for rupees and Indian conventions. Other currencies are not supported yet.
@@ -50,7 +50,7 @@ Being clear about limits is part of being trustworthy.
 - **FD rates**: current fixed deposit rates from public sources, refreshed weekly, with an estimate of interest on your idle savings before and after tax.
 - **Mutual fund NAVs**: daily NAVs from AMFI's official file for a watchlist you choose, with optional unit counts for a holdings total. Information only.
 - **Works offline**: the app opens with no internet and shows the figures last loaded on that device. Expenses and income can be added offline and sync when you reconnect. Other changes need a connection.
-- **Help chat**: answers questions about the app, and suggests how much to save and spend from your own figures (20% of income by default, adjustable).
+- **Ask AI**: a chat that answers questions about the app, and suggests how much to save and spend from your own figures (20% of income by default, adjustable).
 - **Your data**: export everything, delete the account, light, dark or automatic theme.
 
 ## Architecture

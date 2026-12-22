@@ -98,7 +98,7 @@ dashboard. If your Supabase project changes, update `SUPABASE_URL` there.
 Workers AI's free plan gives 10,000 neurons a day, which is a few hundred typed questions. It stops when they run
 out and nothing is charged. There is no per-person limit, so one signed-in person could use up a day's allowance.
 
-After the first deploy with the chat, sign in on the live site, open Help and type a question to check it.
+After the first deploy with the chat, sign in on the live site, open Ask AI and type a question to check it.
 
 ## Database updates for the latest version
 

@@ -42,7 +42,7 @@ const PROBLEMS: Record<AskProblem, string> = {
 
 const STARTERS = ['money-plan', 'money-today', 'money-bills', 'add-money', 'add-expense']
 
-/** The Help button and its chat. The conversation lasts until the app is closed and is never saved. */
+/** The Ask AI button and its chat. The conversation lasts until the app is closed and is never saved. */
 export function HelpChat({ className }: { className?: string }) {
   const [open, setOpen] = useState(false)
   const [turns, setTurns] = useState<Turn[]>([])
@@ -59,7 +59,7 @@ export function HelpChat({ className }: { className?: string }) {
         )}
       >
         <ChatCircleDots size={20} aria-hidden />
-        Help
+        Ask AI
       </button>
       {/* Rendered only while open, so nothing is loaded until someone asks. */}
       {open && <Chat turns={turns} setTurns={setTurns} onClose={() => setOpen(false)} />}
@@ -148,7 +148,7 @@ function Chat({
   const listed = TOPICS.filter((t) => !t.hidden && (all || STARTERS.includes(t.id)))
 
   return (
-    <Dialog open onClose={onClose} title="Help" closeButton>
+    <Dialog open onClose={onClose} title="Ask AI" closeButton>
       <div
         ref={log}
         aria-live="polite"
