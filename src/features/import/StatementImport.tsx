@@ -236,13 +236,13 @@ export function StatementImport() {
       {rows && (
         <div className="mt-4">
           <p className="text-[13px]" role="status">
-            <b>{rows.length}</b> rows found in {fileName}.
+            <b>{rows.length}</b> {rows.length === 1 ? 'row' : 'rows'} found in {fileName}.
             {dupes > 0 && ` ${dupes} already in Kept and turned off.`}
             {moved > 0 &&
-              ` ${moved} look like a card bill or a transfer between your own accounts and are turned off, so the same money is not counted twice.`}
+              ` ${moved} ${moved === 1 ? 'looks' : 'look'} like a card bill or a transfer between your own accounts and ${moved === 1 ? 'is' : 'are'} turned off, so the same money is not counted twice.`}
             {needCheck > 0 &&
-              ` ${needCheck} need a check: the file did not say if money went out or came in.`}
-            {skipped > 0 && ` ${skipped} lines were skipped.`}
+              ` ${needCheck} ${needCheck === 1 ? 'needs' : 'need'} a check: the file did not say if money went out or came in.`}
+            {skipped > 0 && ` ${skipped} ${skipped === 1 ? 'line was' : 'lines were'} skipped.`}
           </p>
           <ul className="mt-3 max-h-[420px] divide-y divide-grid overflow-auto rounded-ctl border border-ring">
             {rows.map((r) => (

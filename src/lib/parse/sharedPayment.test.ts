@@ -32,6 +32,25 @@ describe('parseSharedPayment', () => {
     const r = parseSharedPayment('Paid ₹90 to Metro Card')
     expect(r.ok && r.occurredOn).toBeNull()
   })
+  const today = new Date(2026, 11, 22)
+  const dateOf = (text: string, now = today) => {
+    const r = parseSharedPayment(text, now)
+    return r.ok ? r.occurredOn : 'unread'
+  }
+  it('takes a date without a year as the most recent one', () => {
+    expect(dateOf('Paid ₹450 to Cafe on 21 Dec')).toBe('2026-12-21')
+    expect(dateOf('Paid ₹450 to Cafe on December 21')).toBe('2026-12-21')
+    expect(dateOf('Paid ₹450 to Cafe on 22nd Dec')).toBe('2026-12-22')
+    expect(dateOf('Paid ₹450 to Cafe on 30 Dec', new Date(2027, 0, 2))).toBe('2026-12-30')
+  })
+  it('does not read the time after a date as its year', () => {
+    expect(dateOf('Paid ₹450 to Cafe on 21 Dec, 10:30 pm')).toBe('2026-12-21')
+    expect(dateOf('Paid ₹450 to Cafe on 21 Dec 10 pm')).toBe('2026-12-21')
+    expect(dateOf('Paid ₹450 to Cafe on 21 Dec 25, 10:30 pm')).toBe('2025-12-21')
+  })
+  it('does not read an amount followed by a month name as a date', () => {
+    expect(dateOf('Paid ₹5 May Stores')).toBeNull()
+  })
   it('flags a message that does not say which way the money went', () => {
     const r = parseSharedPayment('₹300 Ravi Kumar')
     expect(r.ok && r.uncertain).toBe(true)

@@ -18,9 +18,12 @@ export type StatementEntry = {
 export type StatementResult =
   { ok: true; entries: StatementEntry[]; skipped: number } | { ok: false; reason: string }
 
+// A time after the month ("21 Dec, 10:30" or "21 Dec 10 pm") is not a two-digit year.
+const NOT_A_TIME = String.raw`(?![:.]\d|\s?[ap]\.?m\b)`
+
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
-function makeDate(y: number, m: number, d: number): ISODate | null {
+export function makeDate(y: number, m: number, d: number): ISODate | null {
   const full = y < 100 ? 2000 + y : y
   const dt = new Date(full, m - 1, d)
   if (dt.getFullYear() !== full || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null
@@ -34,7 +37,11 @@ export function findDate(text: string): { date: ISODate; index: number; length: 
     [/\b(\d{4})-(\d{2})-(\d{2})\b/, (m) => makeDate(+m[1], +m[2], +m[3])],
     [/\b(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})\b/, (m) => makeDate(+m[3], +m[2], +m[1])],
     [
-      /\b(\d{1,2})(?:st|nd|rd|th)?[ \-,]+([A-Za-z]{3,9})[ \-,]+(\d{4}|\d{2})\b/,
+      new RegExp(
+        String.raw`\b(\d{1,2})(?:st|nd|rd|th)?[ ,-]+([A-Za-z]{3,9})[ ,-]+(\d{4}|\d{2})\b` +
+          NOT_A_TIME,
+        'i',
+      ),
       (m) => {
         const mi = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase())
         return mi < 0 ? null : makeDate(+m[3], mi + 1, +m[1])

@@ -1,6 +1,6 @@
-import type { ISODate } from '@/lib/finance/dates'
+import { toISO, type ISODate } from '@/lib/finance/dates'
 import { rupeesToPaise, type Paise } from '@/lib/finance/money'
-import { cleanPayee, findDate, findUpiRef, parseAmount } from './statement'
+import { cleanPayee, findDate, findUpiRef, makeDate, parseAmount } from './statement'
 
 export type SharedPayment = {
   ok: true
@@ -19,8 +19,33 @@ const OUT = /\b(paid|sent|debited|payment (?:of|to|successful)|transferred to|sp
 const IN = /\b(received|credited|refund(?:ed)?|got|deposited)\b/i
 const AMOUNT = /(?:₹|rs\.?|inr)\s*(\d[\d,]*(?:\.\d{1,2})?)/i
 
+const MONTH =
+  '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|t|tember|ober|ember)?'
+const DAY = '(\\d{1,2})(?:st|nd|rd|th)?'
+const DAY_MONTH = new RegExp(`\\b${DAY}[ -]${MONTH}\\b`, 'i')
+const MONTH_DAY = new RegExp(`\\b${MONTH} ${DAY}\\b`, 'i')
+const MONTH_KEYS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ')
+
+/** "21 Dec" with no year: the most recent such day, since a payment cannot be in the future. */
+function findDayMonth(text: string, today: Date): ISODate | null {
+  const dayFirst = DAY_MONTH.exec(text)
+  const monthFirst = dayFirst ? null : MONTH_DAY.exec(text)
+  if (!dayFirst && !monthFirst) return null
+  const day = Number(dayFirst ? dayFirst[1] : monthFirst![2])
+  const name = dayFirst ? dayFirst[2] : monthFirst![1]
+  const month = MONTH_KEYS.indexOf(name.toLowerCase()) + 1
+  for (const year of [today.getFullYear(), today.getFullYear() - 1]) {
+    const date = makeDate(year, month, day)
+    if (date && date <= toISO(today)) return date
+  }
+  return null
+}
+
 /** Reads the text a UPI app shares after a payment, such as "Paid ₹250 to Chai Point on 14 Dec 2026". */
-export function parseSharedPayment(input: string): SharedPayment | SharedFailure {
+export function parseSharedPayment(
+  input: string,
+  today: Date = new Date(),
+): SharedPayment | SharedFailure {
   const text = input.replace(/\s+/g, ' ').trim()
   if (!text) return { ok: false, reason: 'Nothing to read yet.' }
   const m = AMOUNT.exec(text)
@@ -47,13 +72,14 @@ export function parseSharedPayment(input: string): SharedPayment | SharedFailure
     if (loose) payee = loose[1]
   }
 
-  const date = findDate(text)
+  // The amount is taken out first, so that "₹5 May Stores" is not read as 5 May.
+  const date = findDate(text)?.date ?? findDayMonth(text.replace(AMOUNT, ' '), today)
   return {
     ok: true,
     kind,
     amountPaise: rupeesToPaise(amount),
     payee: cleanPayee(payee),
-    occurredOn: date?.date ?? null,
+    occurredOn: date,
     upiRef: findUpiRef(text),
     uncertain,
   }
