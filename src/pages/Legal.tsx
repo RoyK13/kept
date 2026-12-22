@@ -59,14 +59,28 @@ export function Privacy() {
       <H2>What is not collected</H2>
       <ul className="list-disc pl-5">
         <li>No bank login, card number, UPI PIN or account number. Kept does not link to banks.</li>
-        <li>No advertising or tracking scripts, and no selling or sharing of your data.</li>
+        <li>
+          No advertising or tracking scripts, and no selling of your data. It is shared only with the
+          services named on this page, to run Kept.
+        </li>
       </ul>
       <H2>Where it lives</H2>
       <p>
         Account data is stored in a Supabase project, with row-level security so each account can
         only read and change its own rows. Sign-in with Google is handled by Google and Supabase.
-        Hosting: Supabase, in the eu-west-2 region (London).
+        Account data hosting: Supabase, in the eu-west-2 region (London).
       </p>
+      <H2>The help chat</H2>
+      <p>
+        When you type a question in Help and are signed in, the words you type are sent to
+        Cloudflare&apos;s Workers AI, only to work out which answer to show. Anything you type in the
+        question goes too, so leave out amounts and names you would rather not send. Your entries and
+        figures are not sent: answers that use them are worked out on your device. Kept does not save
+        your questions, and the chat is gone when you close the app. Cloudflare says it does not use
+        this content to train AI models. Your sign-in is checked before a question is accepted.
+        Questions you pick from the list are not sent anywhere.
+      </p>
+      <p>Cloudflare also hosts the Kept website.</p>
       <H2>The copy on your device</H2>
       <p>
         So that Kept opens with no internet, your browser keeps the app&apos;s files and a copy of
@@ -118,6 +132,11 @@ export function Terms() {
         <li>
           Mutual fund NAVs shown in Kept are copied from AMFI&apos;s public daily file. They may be
           late or wrong, and a NAV is a price, not a return or a recommendation to buy or sell.
+        </li>
+        <li>
+          Help can suggest how much of your income to save and how much to spend. This is simple
+          arithmetic on what you entered and a common rule of thumb, not financial advice. Typed
+          questions are matched by an AI, which can misread them.
         </li>
         <li>
           The safe-to-spend figure is arithmetic on the numbers you provide. If those are wrong or

@@ -22,7 +22,7 @@ Most budgeting apps are built for a steady salary: a fixed budget, the same bill
 | Lock features behind a subscription                        | Every feature is free. There are no ads and no data sales                                                                                                                                                                 | Run by one person, so there is no support team                                                           |
 | Keep your data as the product                              | Export everything as JSON or transactions as CSV, and delete the account from Settings, which removes every row                                                                                                           | None                                                                                                     |
 
-Kept is also built to be checked. The money maths is plain functions with unit tests (116 of them). The database rules that keep one user from reading another's rows are tested too. Both are described under [Quality checks](#quality-checks), along with what has not yet been verified.
+Kept is also built to be checked. The money maths is plain functions with unit tests (152 tests in all). The database rules that keep one user from reading another's rows are tested too. Both are described under [Quality checks](#quality-checks), along with what has not yet been verified.
 
 ### What Kept does not do
 
@@ -30,7 +30,7 @@ Being clear about limits is part of being trustworthy.
 
 - It is **not investment or tax advice**. The FD and mutual fund pages show public information only.
 - It does **not** read SMS, link to banks or move money.
-- It does **not** categorise with AI. Categories are yours, and Kept remembers a correction for the same merchant.
+- It does **not** categorise with AI. Categories are yours, and Kept remembers a correction for the same merchant. The only AI is in Help, and it just matches a typed question to an answer.
 - Statement import covers the layouts it has been tested on. Check the preview before saving.
 - There is **no native app** and no push reminders. It is a website that can be installed to a phone's home screen.
 - It is built for rupees and Indian conventions. Other currencies are not supported yet.
@@ -50,11 +50,12 @@ Being clear about limits is part of being trustworthy.
 - **FD rates**: current fixed deposit rates from public sources, refreshed weekly, with an estimate of interest on your idle savings before and after tax.
 - **Mutual fund NAVs**: daily NAVs from AMFI's official file for a watchlist you choose, with optional unit counts for a holdings total. Information only.
 - **Works offline**: the app opens with no internet and shows the figures last loaded on that device. Expenses and income can be added offline and sync when you reconnect. Other changes need a connection.
+- **Help chat**: answers questions about the app, and suggests how much to save and spend from your own figures (20% of income by default, adjustable).
 - **Your data**: export everything, delete the account, light, dark or automatic theme.
 
 ## Architecture
 
-Kept is a static single-page app talking directly to Supabase. There is no application server of its own. Two small scheduled functions fetch public data, and one function handles account deletion.
+Kept is a static single-page app talking directly to Supabase. Two small scheduled functions fetch public data, one function handles account deletion, and one Cloudflare function serves the help chat.
 
 ```mermaid
 flowchart LR
@@ -69,6 +70,9 @@ flowchart LR
   MF -->|writes shared NAVs| DB
   AMFI[AMFI public NAV file] --> MF
   BANKS[Public bank rate pages] --> FD
+  U -->|typed help question| HELP[Pages function<br/>api/help]
+  HELP -->|checks the sign-in| AUTH
+  HELP -->|which topic is this?| AI[Workers AI]
   GH[GitHub push to main] -->|Actions: test, build| CF
 ```
 
@@ -78,6 +82,12 @@ flowchart LR
 2. **Parsers** in `src/lib/parse` and `src/lib/fd`. Quick-add text, UPI share payloads, CSV and PDF statements, AMFI files and bank rate pages are turned into typed records here, again with tests.
 3. **A store interface** in `src/data/store.ts`, with two implementations: `supabaseStore.ts` for real accounts and `demoStore.ts`, an in-memory one used by the tests and the demo scripts. Screens only talk to the interface through TanStack Query hooks in `hooks.ts`, so the backend can change without touching the screens.
 4. **Pages and features** in `src/pages` and `src/features`, built with React 19, Tailwind v4 and Chart.js.
+
+### Help chat
+
+The AI never writes what you read. It is given the typed question and a list of topics, and may only answer with a topic id (`functions/api/help.ts`). Anything else it says is thrown away. The text for each topic is fixed (`src/features/help/topics.ts`), and answers about your money are plain functions run on your device (`src/features/help/money.ts`), so no figure is sent to the AI. It has no access to the database, the code or any key, so there is nothing private for it to reveal. The worst it can do is pick the wrong answer.
+
+It runs on Cloudflare's free Workers AI allowance. When that is used up for the day, typed questions wait until tomorrow and the listed questions keep working.
 
 ### Data model
 
@@ -140,7 +150,7 @@ With no `.env`, there is no backend and sign-in is unavailable. To use real acco
 | Command                                | What it does                                                                                                                                                                       |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run typecheck` and `npm run lint` | Types and lint                                                                                                                                                                     |
-| `npm test`                             | 116 unit and component tests across 17 files: money maths, bills that repeat, tax set-aside, goals, lean-month runway, quick-add, statement and share parsing, dashboard and pages |
+| `npm test`                             | 152 unit and component tests across 22 files: money maths, bills that repeat, tax set-aside, goals, lean-month runway, quick-add, statement and share parsing, help chat, dashboard and pages |
 | `npm run db:test`                      | pgTAP tests for row-level security and the data constraints. Needs Postgres 16 with pgTAP                                                                                          |
 | `npm run e2e`                          | Browser run of the demo flows at 1440 and 390 wide, light and dark                                                                                                                 |
 | `npm run a11y`                         | axe-core accessibility scan of every page in both themes                                                                                                                           |
@@ -149,9 +159,9 @@ With no `.env`, there is no backend and sign-in is unavailable. To use real acco
 
 Said plainly, so nobody relies on more than is true.
 
-- **Checked:** type check and all 116 tests run on every push before deploy. The live site has been loaded and used with a real Google sign-in.
+- **Checked:** type check and all 152 tests run on every push before deploy. The live site has been loaded and used with a real Google sign-in.
 - **Not run against a live database in tests:** the database test files `goals.test.sql` and `rates_funds.test.sql` were written but have not been run, because no local Postgres was available. The core row-level security tests are in `rls.test.sql`.
-- **Not verified:** email sign-up and its confirmation link, and statement import against a wide range of real bank PDFs.
+- **Not verified:** how well the live AI model matches typed questions (the tests use a stand-in), email sign-up and its confirmation link, and statement import against a wide range of real bank PDFs.
 - **Not in this repository:** the SQL for the core tables was run from the original build specification, so a fresh set-up needs it supplied. `scripts/db/test.sh` also expects a `supabase/migrations` folder that does not exist yet.
 - `npm audit` reports findings in development tooling (the PWA plugin chain). These do not ship in the app bundle.
 
@@ -163,10 +173,11 @@ src/
   lib/parse/       quick-add, UPI share, statement and PDF parsing
   lib/fd/          FD rate and mutual fund NAV parsing and insight
   data/            store interface, Supabase store, demo store, query hooks
-  features/        overview, goals, import, transactions, add, auth
+  features/        overview, goals, import, transactions, add, auth, help
   pages/           Overview, Activity, Budgets, Settings, FD rates, Funds, Share, Privacy, Terms
   components/      layout and UI building blocks
 supabase/          SQL files, edge functions (delete-account, fd-rates, mf-navs), pgTAP tests
+functions/         Cloudflare Pages function for the help chat (settings in wrangler.toml)
 public/            manifest, icons, hosting headers and redirects
 docs/design/       the design drawings the UI was built from
 e2e/               browser scripts

@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import {
   HouseSimple,
   Receipt,
@@ -13,6 +13,7 @@ import { useTheme } from '@/lib/useTheme'
 import { cn } from '@/lib/cn'
 import { Wordmark } from '@/components/brand/Wordmark'
 import { OfflineNotice } from './OfflineNotice'
+import { HelpChat } from '@/features/help/HelpChat'
 
 const NAV = [
   { to: '/', label: 'Overview', Icon: HouseSimple, end: true },
@@ -25,6 +26,9 @@ const NAV = [
 
 export function AppShell() {
   const [theme, setTheme] = useTheme()
+  // The entry screens have their own buttons along the bottom, so Help stays out of their way.
+  const { pathname } = useLocation()
+  const entering = pathname === '/add' || pathname === '/share'
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[208px_1fr]">
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-ring bg-surface px-3.5 py-5 md:flex">
@@ -67,10 +71,14 @@ export function AppShell() {
         </div>
       </aside>
 
-      <main className="min-w-0 px-4 pb-28 pt-4 md:px-6 md:pb-8 md:pt-[18px]">
+      <main className="min-w-0 px-4 pb-36 pt-4 md:px-6 md:pb-24 md:pt-[18px]">
         <OfflineNotice />
         <Outlet />
       </main>
+
+      {!entering && (
+        <HelpChat className="fixed bottom-[calc(max(env(safe-area-inset-bottom),10px)+74px)] right-4 z-40 md:bottom-5 md:right-6" />
+      )}
 
       <nav
         aria-label="Main"

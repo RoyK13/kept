@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { X } from '@phosphor-icons/react'
 
 /** A modal built on the native <dialog>: focus is trapped and Escape closes it. */
 export function Dialog({
@@ -6,10 +7,13 @@ export function Dialog({
   onClose,
   title,
   children,
+  closeButton,
 }: {
   open: boolean
   onClose: () => void
   title: string
+  /** A visible way out, for dialogs with no Cancel or Save of their own. */
+  closeButton?: boolean
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -31,7 +35,19 @@ export function Dialog({
       {open && (
         <div className="p-5 max-md:pb-[max(env(safe-area-inset-bottom),20px)] max-md:pt-2">
           <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-axis md:hidden" aria-hidden />
-          <h2 className="mb-4 text-[17px] font-semibold tracking-tight">{title}</h2>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-[17px] font-semibold tracking-tight">{title}</h2>
+            {closeButton && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="-my-1.5 grid size-9 place-items-center rounded-ctl text-ink-2 hover:bg-hover"
+              >
+                <X size={18} aria-hidden />
+              </button>
+            )}
+          </div>
           {children}
         </div>
       )}

@@ -19,6 +19,8 @@ export default defineConfig({
         // The PDF reader is large and only used to import statements, which needs a connection anyway.
         globIgnores: ['assets/pdf*'],
         navigateFallback: '/index.html',
+        // Requests to the help chat's server always go to the network.
+        navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

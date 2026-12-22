@@ -86,6 +86,20 @@ AMFI's official file, and each person's private watchlist lives in `mf_watchlist
 If AMFI's file cannot be read, or has far fewer schemes than usual, nothing is changed. The app keeps showing
 the last saved NAVs, each with its own date.
 
+## Help chat (Cloudflare Workers AI)
+
+Nothing to set up by hand. `wrangler.toml` gives the Pages project the AI binding, and `functions/api/help.ts`
+is deployed with the site by the workflow (or by `npx wrangler pages deploy` run from the `kept` folder).
+Uploading `dist` by hand in the dashboard does not include the function, so typed questions would not work.
+
+Because of `wrangler.toml`, the project's settings now come from that file and can no longer be edited in the
+dashboard. If your Supabase project changes, update `SUPABASE_URL` there.
+
+Workers AI's free plan gives 10,000 neurons a day, which is a few hundred typed questions. It stops when they run
+out and nothing is charged. There is no per-person limit, so one signed-in person could use up a day's allowance.
+
+After the first deploy with the chat, sign in on the live site, open Help and type a question to check it.
+
 ## Database updates for the latest version
 
 Run these in the Supabase SQL editor (each is safe to run again). Nothing breaks if the site goes live first,

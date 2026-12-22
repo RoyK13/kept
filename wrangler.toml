@@ -1,0 +1,13 @@
+# Settings for the Cloudflare Pages project "kept". The functions/ folder is deployed along with dist/.
+# Everything here is public. Secrets never go in this file.
+name = "kept"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-01-01"
+
+# Workers AI, used by functions/api/help.ts. Free within Cloudflare's daily allowance.
+[ai]
+binding = "AI"
+
+[vars]
+# The same public address the browser already uses, so the help chat can check who is signed in.
+SUPABASE_URL = "https://wyhpirdsypshngehexel.supabase.co"
